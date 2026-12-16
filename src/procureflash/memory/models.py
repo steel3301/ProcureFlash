@@ -270,7 +270,7 @@ class SessionRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def create(
+    async def create(
         self,
         vendor_id: str,
         vendor_name: str,
@@ -283,7 +283,7 @@ class SessionRepository:
             metadata=metadata or {},
         )
         self.session.add(sess)
-        self.session.flush()
+        await self.session.flush()
         return sess
 
     def get(self, session_id: int) -> Optional[NegotiationSession]:
@@ -323,7 +323,7 @@ class RoundRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def create(
+    async def create(
         self,
         session_id: int,
         round_num: int,
@@ -336,7 +336,7 @@ class RoundRepository:
             state_snapshot=state_snapshot,
         )
         self.session.add(rnd)
-        self.session.flush()
+        await self.session.flush()
         return rnd
 
     def get(self, session_id: int, round_num: int) -> Optional[NegotiationRound]:
@@ -402,7 +402,7 @@ class ActionRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def log(
+    async def log(
         self,
         session_id: int,
         round_num: int,
@@ -429,7 +429,7 @@ class ActionRepository:
             parent_action_id=parent_action_id,
         )
         self.session.add(action)
-        self.session.flush()
+        await self.session.flush()
         return action
 
     def get_by_session(self, session_id: int) -> list[ActionLog]:
@@ -460,7 +460,7 @@ class ClauseMemoryRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def get_or_create(
+    async def get_or_create(
         self,
         clause_hash: str,
         vendor_id: str,
@@ -480,7 +480,7 @@ class ClauseMemoryRepository:
                 policy_id=policy_id,
             )
             self.session.add(mem)
-            self.session.flush()
+            await self.session.flush()
         else:
             mem.occurrence_count += 1
             mem.last_seen = datetime.utcnow()
@@ -489,7 +489,7 @@ class ClauseMemoryRepository:
 
         return mem
 
-    def add_verdict(
+    async def add_verdict(
         self,
         clause_hash: str,
         vendor_id: str,
@@ -497,7 +497,7 @@ class ClauseMemoryRepository:
         policy_id: str | None = None,
     ) -> ClauseMemory:
         """Add a verdict to clause memory."""
-        mem = self.get_or_create(clause_hash, vendor_id, policy_id)
+        mem = await self.get_or_create(clause_hash, vendor_id, policy_id)
         mem.historical_verdicts.append({
             "verdict": verdict,
             "timestamp": datetime.utcnow().isoformat(),
@@ -505,24 +505,24 @@ class ClauseMemoryRepository:
         # Keep last 50 verdicts
         if len(mem.historical_verdicts) > 50:
             mem.historical_verdicts = mem.historical_verdicts[-50:]
-        self.session.flush()
+        await self.session.flush()
         return mem
 
-    def add_concession(
+    async def add_concession(
         self,
         clause_hash: str,
         vendor_id: str,
         concession: dict[str, Any],
     ) -> ClauseMemory:
         """Add a concession to clause memory."""
-        mem = self.get_or_create(clause_hash, vendor_id)
+        mem = await self.get_or_create(clause_hash, vendor_id)
         mem.concession_history.append({
             "concession": concession,
             "timestamp": datetime.utcnow().isoformat(),
         })
         if len(mem.concession_history) > 50:
             mem.concession_history = mem.concession_history[-50:]
-        self.session.flush()
+        await self.session.flush()
         return mem
 
     def get_history(
@@ -549,7 +549,7 @@ class CheckpointRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def create(
+    async def create(
         self,
         session_id: int,
         round_num: int,
@@ -564,7 +564,7 @@ class CheckpointRepository:
             summary=summary,
         )
         self.session.add(cp)
-        self.session.flush()
+        await self.session.flush()
         return cp
 
     def get_latest(self, session_id: int) -> Optional[Checkpoint]:
