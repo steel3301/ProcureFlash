@@ -1,0 +1,110 @@
+[project]
+name = "procureflash"
+version = "0.1.0"
+description = "ProcureFlash (VouchFlow) - Autonomous Procurement & Vendor Compliance Auditor"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "ProcureFlash Team", email = "team@procureflash.local"}]
+keywords = ["procurement", "compliance", "moss", "inference", "agent", "llm"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    # Core
+    "moss-sdk>=0.3.0",
+    "qdrant-client>=1.8.0",
+    "redis>=5.0.0",
+    "fastapi>=0.109.0",
+    "uvicorn[standard]>=0.27.0",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "sqlalchemy>=2.0.0",
+    "alembic>=1.13.0",
+    "aiosqlite>=0.19.0",
+
+    # Document Processing
+    "pymupdf>=1.23.0",
+    "pdfplumber>=0.11.0",
+
+    # Browser Automation
+    "playwright>=1.40.0",
+
+    # Export
+    "weasyprint>=60.0",
+    "jinja2>=3.1.0",
+
+    # Config
+    "python-dotenv>=1.0.0",
+    "tomli>=2.0.0",
+    "tomli-w>=1.0.0",
+
+    # Utilities
+    "httpx>=0.26.0",
+    "tenacity>=8.2.0",
+    "structlog>=24.1.0",
+    "orjson>=3.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.1.0",
+    "pytest-benchmark>=4.0.0",
+    "locust>=2.17.0",
+    "ruff>=0.1.0",
+    "mypy>=1.8.0",
+    "pre-commit>=3.6.0",
+    "ipython>=8.18.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = ["E", "F", "I", "UP", "B", "C4", "PTH", "T20", "SIM", "RET", "PERF", "LOG"]
+ignore = ["S101", "PTH118", "PTH123"]
+fixable = ["F", "I", "UP", "B", "C4", "PTH", "T20", "SIM", "RET", "PERF", "LOG"]
+format.quote-style = "double"
+format.indent-style = "space"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "PTH118"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["tests/*", "*/migrations/*"]
+
+[tool.alembic]
+script_location = "src/memory/migrations"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["procureflash*"]
+
+[project.scripts]
+procureflash = "procureflash.cli.main:app"

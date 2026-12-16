@@ -1,0 +1,80 @@
+# ProcureFlash (VouchFlow) Application Settings
+
+[app]
+name = "ProcureFlash"
+version = "0.1.0"
+environment = "development"
+debug = true
+# API server
+host = "0.0.0.0"
+port = 8000
+# WebSocket for streaming verdicts
+ws_path = "/ws/verdicts"
+
+[database]
+# SQLite with WAL mode for checkpoints
+url = "sqlite+aiosqlite:///./data/procureflash.db"
+# Connection pool
+pool_size = 5
+max_overflow = 10
+# Enable WAL mode
+wal_mode = true
+
+[redis]
+# Redis for caching hot clauses
+url = "redis://localhost:6379/0"
+# Connection pool
+max_connections = 20
+# Default TTL seconds
+default_ttl = 3600
+
+[qdrant]
+# Embedded Qdrant path
+path = "./data/qdrant"
+# Prefer embedded mode for local compute
+embedded = true
+# HTTP port if running standalone
+http_port = 6333
+# GRPC port
+grpc_port = 6334
+
+[storage]
+# Data directory for models, indexes, exports
+data_dir = "./data"
+# Export directory for audit trails
+export_dir = "./exports"
+# Temp directory for uploads
+temp_dir = "./tmp"
+
+[action]
+# Browser automation
+browser_headless = true
+browser_timeout = 30000
+# Playwright browser channel
+browser_channel = "chromium"
+# Email (SMTP)
+smtp_host = "localhost"
+smtp_port = 1025
+smtp_user = ""
+smtp_password = ""
+smtp_from = "vouchflow@procureflash.local"
+# Slack
+slack_bot_token = ""
+slack_signing_secret = ""
+slack_app_token = ""
+
+[monitoring]
+# Enable latency tracking
+track_latency = true
+# Log level
+log_level = "INFO"
+# Metrics endpoint
+metrics_path = "/metrics"
+
+[demo]
+# Demo vendor for finale
+demo_vendor = "Acme Industrial Supplies"
+# Mock portal URL
+mock_portal_url = "http://localhost:3000/mock-ariba"
+# Demo data path
+demo_data_path = "./demo_data"

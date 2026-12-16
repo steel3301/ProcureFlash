@@ -1,0 +1,64 @@
+# Moss Inference Configuration
+# Local compute only - connects to Moss SDK running locally
+
+[moss]
+# Moss SDK local endpoint
+endpoint = "http://localhost:8080"
+# Enable local inference (no cloud calls)
+local_only = true
+# Model cache directory
+cache_dir = "./data/models"
+# Request timeout in seconds
+timeout = 30
+# Max concurrent requests
+max_concurrent = 4
+
+[models]
+# SLM for fast extraction (Tier 1)
+extractor = "moss/slm-extractor"
+# Fastlane for compliance reasoning (Tier 2)
+reasoner = "moss/fastlane-1"
+# Summarizer for checkpoint compression
+summarizer = "moss/slm-summarizer"
+# Embedding model for retrieval
+embedding = "moss/embedding-v1"
+
+[retrieval]
+# Qdrant collection names
+collections = ["policies", "vendor_history", "contracts"]
+# Hybrid search: sparse (BM25) + dense (Moss embeddings)
+hybrid_search = true
+# Sparse weight in hybrid search (0-1)
+sparse_weight = 0.3
+# Dense weight in hybrid search (0-1)
+dense_weight = 0.7
+# Top-K for initial sparse retrieval
+sparse_top_k = 50
+# Top-K for final dense rerank
+dense_top_k = 5
+# Score threshold for relevance
+score_threshold = 0.65
+
+[inference]
+# Tier 1: Extraction max tokens
+extraction_max_tokens = 1024
+# Tier 2: Reasoning max tokens
+reasoning_max_tokens = 2048
+# Tier 3: Strategy max tokens
+strategy_max_tokens = 4096
+# Temperature for deterministic verdicts
+temperature = 0.1
+# Enable streaming for Tier 2
+stream_verdicts = true
+# TTFT target ms (for monitoring)
+ttft_target_ms = 90
+
+[performance]
+# Batch size for embedding
+embedding_batch_size = 32
+# Redis cache TTL seconds
+cache_ttl = 3600
+# Max cache entries
+max_cache_entries = 10000
+# Checkpoint interval (rounds)
+checkpoint_interval = 1
